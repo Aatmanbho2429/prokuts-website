@@ -1,7 +1,8 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { book, type Result } from "@/app/contact/actions";
+import { book } from "@/app/contact/actions";
+import type { Result } from "@/app/contact/check";
 import { choices } from "@/services";
 import { site } from "@/site";
 import s from "./booking.module.css";
@@ -32,14 +33,14 @@ export function Booking({ children }: { children: ReactNode }) {
   );
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLHeadingElement>(null);
-  const { saved, failed } = result;
+  const { saved, preview, failed } = result;
   // An answer that has changed since it was checked is no longer marked wrong.
   const errors: NonNullable<Result["errors"]> = Object.fromEntries(
     Object.entries(result.errors ?? {}).filter(([name]) => !edited.includes(name)),
   );
 
   useEffect(() => {
-    if (result.saved) done.current?.focus();
+    if (result.saved || result.preview) done.current?.focus();
     else if (result.errors) form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }, [result]);
 
@@ -79,7 +80,7 @@ export function Booking({ children }: { children: ReactNode }) {
     <section id="book" className={s.book}>
       <div className={s.side}>
         {children}
-        <div className={s.slate} data-shut={saved} aria-hidden>
+        <div className={s.slate} data-shut={saved || preview} aria-hidden>
           <i className={s.stick} />
           <i className={s.stick} />
           <dl>
@@ -99,14 +100,15 @@ export function Booking({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      {saved ? (
+      {saved || preview ? (
         <div className={s.done}>
           <h2 ref={done} tabIndex={-1}>
-            We have your booking
+            {preview ? "This is only a preview" : "We have your booking"}
           </h2>
           <p className="lede">
-            Thank you. We will message you on WhatsApp to confirm the price and the date. Forgot something? Just send
-            it to us there.
+            {preview
+              ? "You filled in the form correctly, but nothing was sent or saved. On the real website, we would now message you on WhatsApp."
+              : "Thank you. We will message you on WhatsApp to confirm the price and the date. Forgot something? Just send it to us there."}
           </p>
         </div>
       ) : (

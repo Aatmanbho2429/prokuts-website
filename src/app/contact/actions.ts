@@ -2,13 +2,7 @@
 
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { choices } from "@/services";
-
-export type Result = {
-  saved?: boolean;
-  failed?: boolean;
-  errors?: Partial<Record<"needs" | "name" | "whatsapp" | "email" | "brief" | "date", string>>;
-};
+import { check, type Result } from "./check";
 
 /*
  * Bookings are added to data/bookings.csv, which opens in Excel, Numbers or Google Sheets.
@@ -24,29 +18,11 @@ const cell = (value: string) => `"${value.replace(/^[=+\-@\t\r]/, "'$&").replace
 const row = (values: string[]) => `${values.map(cell).join(",")}\n`;
 
 export async function book(_: Result, form: FormData): Promise<Result> {
-  const text = (name: string, max = 300) => String(form.get(name) ?? "").trim().slice(0, max);
-
   // Hidden from people. Only bots fill it in.
-  if (text("company")) return { saved: true };
+  if (form.get("company")) return { saved: true };
 
-  const needs = choices.filter((choice) => form.getAll("needs").includes(choice));
-  const name = text("name");
-  const email = text("email");
-  const brief = text("brief", 3000);
-  const date = text("date", 10);
-  const digits = text("whatsapp").replace(/\D/g, "").replace(/^0+/, "");
-  const phone = digits.length === 10 ? `91${digits}` : digits;
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-
-  const errors: Result["errors"] = {};
-  if (!needs.length) errors.needs = "Choose at least one. “Not sure yet” is fine.";
-  if (!name) errors.name = "Tell us your name.";
-  if (phone.length < 11 || phone.length > 15) errors.whatsapp = "Enter a 10-digit number, or start with your country code.";
-  if (!/^\S+@\S+\.\S+$/.test(email)) errors.email = "Enter an email address like name@example.com.";
-  if (!brief) errors.brief = "Tell us what to make. One line is enough.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.date = "Choose a date.";
-  else if (date < today) errors.date = "Choose today or a later date.";
-  if (Object.keys(errors).length) return { errors };
+  const { booking, errors } = check(form);
+  if (errors) return { errors };
 
   try {
     await mkdir(folder, { recursive: true });
@@ -58,15 +34,15 @@ export async function book(_: Result, form: FormData): Promise<Result> {
       file,
       row([
         new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
-        name,
-        `https://wa.me/${phone}`,
-        email,
-        needs.join("; "),
-        date,
-        brief,
-        text("channel"),
-        text("files", 1000),
-        text("style", 1000),
+        booking.name,
+        `https://wa.me/${booking.phone}`,
+        booking.email,
+        booking.needs,
+        booking.date,
+        booking.brief,
+        booking.channel,
+        booking.files,
+        booking.style,
       ]),
     );
     return { saved: true };
