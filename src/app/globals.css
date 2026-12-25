@@ -1,0 +1,298 @@
+html,
+body {
+  background: #f6f4f3;
+}
+
+:root {
+  --ink: #020100;
+  --ink-2: #14110f;
+  --ink-3: #2a2521;
+  --paper: #f6f4f3;
+  --paper-2: #e8e2df;
+  --paper-3: #d3cac5;
+  --red: #a41623;
+  --red-hi: #d0303e;
+  --red-lo: #6b0c16;
+  --amber: #f9a620;
+  --amber-hi: #ffc86b;
+  --slate: #4c5454;
+  --slate-hi: #9aa3a3;
+  --slate-lo: #2b3131;
+  --chai: #c26c35;
+
+  /* tan(16deg). Every slash on the site leans by exactly this much. */
+  --cut: 0.2867;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --gutter: clamp(20px, 3vw, 56px);
+  --gap: clamp(72px, 11vw, 176px);
+  --radius: 7px;
+  --focus: var(--ink);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Not scroll-padding on html: that also shifts scroll-driven animations. */
+[id] {
+  scroll-margin-top: 96px;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 clamp(1.0625rem, 0.98rem + 0.32vw, 1.25rem) / 1.5 var(--font-anek), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+.title {
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2.7rem, 7.3vw, 8rem);
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: clamp(1.45rem, 2.1vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 2px;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+summary,
+label {
+  touch-action: manipulation;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* Section colours. Sections meet in hard cuts, like shots. */
+.paper {
+  background: var(--paper);
+  color: var(--ink);
+}
+.ink {
+  --focus: var(--amber);
+  background: var(--ink);
+  color: var(--paper);
+}
+.red {
+  --focus: var(--amber);
+  background: var(--red);
+  color: var(--paper);
+}
+.amber {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.section {
+  padding: var(--gap) var(--gutter);
+}
+
+.lede {
+  font-size: clamp(1.2rem, 1.02rem + 0.75vw, 1.7rem);
+  line-height: 1.32;
+  letter-spacing: -0.008em;
+}
+
+/* Button: a clip with its tail already cut. Hover pulls the tail away. */
+.btn {
+  display: inline-flex;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+.amber .btn {
+  --btn: var(--ink);
+  color: var(--paper);
+}
+.btn > * {
+  --slant: calc(58px * var(--cut));
+  display: flex;
+  align-items: center;
+  background: var(--btn, var(--amber));
+}
+.btn > span {
+  padding: 0.12em calc(18px + var(--slant)) 0 24px;
+  border-radius: var(--radius) 0 0 var(--radius);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+.btn > i {
+  margin-left: calc(3px - var(--slant));
+  padding: 0 18px 0 calc(var(--slant) + 9px);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+  transition: transform 220ms var(--ease-out);
+}
+.btn > i::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Cpath d='M2 10h15M10.5 3.5 17 10l-6.5 6.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover > i {
+    transform: translateX(8px);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: fixed;
+  z-index: 60;
+  top: 12px;
+  left: 12px;
+  padding: 12px 18px;
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 700;
+}
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* Page change: the next page is cut in along the slash, with an amber blade on the edge. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(.page) {
+  filter: drop-shadow(-7px 0 0 #f9a620);
+}
+::view-transition-old(.page) {
+  animation: none;
+}
+::view-transition-new(.page) {
+  animation: page-cut 520ms var(--ease-in-out) both;
+}
+@keyframes page-cut {
+  from {
+    clip-path: polygon(calc(100vw + 30vh) 0, 200vw 0, 200vw 100vh, 100vw 100vh);
+  }
+  to {
+    clip-path: polygon(0 0, 200vw 0, 200vw 100vh, -30vh 100vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(.page) {
+    animation: fade 200ms ease both;
+  }
+  ::view-transition-group(.page) {
+    filter: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

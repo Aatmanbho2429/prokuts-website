@@ -1,0 +1,93 @@
+.faq {
+  display: grid;
+  gap: clamp(32px, 5vw, 80px);
+}
+.faq h2 {
+  max-width: 6em;
+  font-size: clamp(2.7rem, 6vw, 6.6rem);
+}
+@media (min-width: 900px) {
+  .faq {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+  .faq h2 {
+    position: sticky;
+    top: 104px;
+    align-self: start;
+  }
+}
+.faq details {
+  interpolate-size: allow-keywords;
+  border-top: 3px solid var(--ink);
+}
+.faq details:last-child {
+  border-bottom: 3px solid var(--ink);
+}
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(16px, 1.5vw, 24px) 0;
+  font-size: clamp(1.25rem, 1.75vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+/* a plus that is cut open: the upright bar leans to the slash, then lies flat */
+.faq i {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.faq i::before,
+.faq i::after {
+  content: "";
+  position: absolute;
+  inset: 10px 0;
+  background: var(--red);
+  transition: transform 260ms var(--ease-out);
+}
+.faq i::after {
+  transform: rotate(-74deg);
+}
+.faq details[open] i::after {
+  transform: none;
+}
+.faq p {
+  max-width: 34em;
+  padding-bottom: 26px;
+}
+.faq details::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height 280ms var(--ease-out),
+    opacity 200ms ease,
+    content-visibility 280ms allow-discrete;
+}
+.faq details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .faq summary {
+    transition: color 160ms ease;
+  }
+  .faq summary:hover {
+    color: var(--red);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq details::details-content,
+  .faq i::after {
+    transition: none;
+  }
+}

@@ -1,0 +1,245 @@
+.top {
+  padding-top: clamp(120px, 15svh, 168px);
+}
+.top h1 {
+  padding: 0 var(--gutter) clamp(28px, 4.4svh, 56px);
+  font-size: 15.6vw;
+}
+.intro {
+  display: grid;
+  gap: 24px clamp(32px, 7vw, 128px);
+  padding: clamp(48px, 6vw, 104px) var(--gutter) var(--gap);
+}
+.intro p {
+  max-width: 32em;
+}
+@media (min-width: 700px) {
+  .top h1 {
+    font-size: clamp(3.3rem, min(9.3vw, 17svh), 12rem);
+  }
+}
+@media (min-width: 900px) {
+  .intro {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}
+
+/* ---------- Why: three words show the fault they name, until the scroll fixes them ---------- */
+.pin {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 24px;
+  min-height: 100svh;
+  padding: 112px var(--gutter) clamp(32px, 6svh, 64px);
+}
+.pin h2 {
+  font-size: clamp(1.45rem, 2.1vw, 2.1rem);
+}
+.faults {
+  font-size: min(8.3vw, 4.3svh);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  text-wrap: wrap;
+}
+@media (min-width: 700px) {
+  .faults {
+    font-size: clamp(1.55rem, min(5vw, 8.2svh), 6.2rem);
+  }
+}
+.rough,
+.small,
+.small span {
+  display: inline-block;
+}
+/* a caption you can read */
+.small {
+  padding: 0.05em 0.16em 0;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1;
+}
+.fixed {
+  color: var(--amber);
+}
+.same {
+  max-width: 34em;
+  justify-self: end;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .why {
+      height: 240svh;
+      view-timeline: --why block;
+    }
+    .pin {
+      position: sticky;
+      top: 0;
+    }
+    /* Every word takes the same room before and after its fix, so the lines never re-wrap. */
+    .slow,
+    .rough,
+    .small,
+    .small span,
+    .fixed {
+      animation: slow step-end both;
+      animation-timeline: --why;
+      animation-range: contain 0% contain 24%;
+    }
+    .rough {
+      animation-name: rough;
+      animation-range-end: contain 46%;
+    }
+    .small {
+      animation-name: bar;
+      animation-range-end: contain 68%;
+    }
+    .small span {
+      animation-name: tiny;
+      animation-range-end: contain 68%;
+    }
+    .fixed {
+      animation-name: waiting;
+      animation-range-end: contain 68%;
+    }
+  }
+}
+@keyframes slow {
+  from {
+    font-stretch: 75%;
+    font-weight: 300;
+    letter-spacing: 0.1737em;
+  }
+}
+@keyframes rough {
+  from {
+    filter: url(#noise);
+  }
+}
+@keyframes bar {
+  from {
+    background: var(--ink-3);
+    color: inherit;
+  }
+}
+@keyframes tiny {
+  from {
+    transform: scale(0.24);
+  }
+}
+@keyframes waiting {
+  from {
+    color: inherit;
+  }
+}
+
+/* ---------- How we work: the list hangs off the slash ---------- */
+.how {
+  position: relative;
+  overflow: clip;
+}
+.how h2 {
+  max-width: 3em;
+  color: var(--paper);
+  font-size: clamp(3.4rem, 9.6vw, 11rem);
+}
+.how li + li {
+  margin-top: clamp(28px, 3.6vw, 60px);
+}
+.how h3 {
+  font-size: clamp(1.9rem, 3.5vw, 4rem);
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 0.95;
+}
+.how li p {
+  max-width: 27em;
+  margin-top: 0.7em;
+}
+@media (min-width: 900px) {
+  .how {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: end;
+    padding: 0 var(--gutter);
+  }
+  .how::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -20vw;
+    width: 52vw;
+    background: var(--red);
+    transform: skewX(-16deg);
+    transform-origin: 0 100%;
+  }
+  .how h2 {
+    position: relative;
+    align-self: start;
+    padding-top: var(--gap);
+  }
+  /* Lean the list, then stand each item up again: every left edge lands on the slash. */
+  .how ul {
+    padding: var(--gap) 0;
+    transform: skewX(-16deg);
+    transform-origin: 0 100%;
+  }
+  .how li {
+    width: 34vw;
+    transform: skewX(16deg);
+    transform-origin: 0 100%;
+  }
+}
+@media (max-width: 899px) {
+  .how h2 {
+    max-width: none;
+    padding: 72px var(--gutter) calc(48px + 100vw * var(--cut) * 0.35);
+    background: var(--red);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 100vw * var(--cut) * 0.35), 0 100%);
+  }
+  .how ul {
+    padding: 40px var(--gutter) var(--gap);
+  }
+}
+
+/* ---------- Tools ---------- */
+.tools h2 {
+  margin-bottom: 0.9em;
+  font-size: clamp(1.45rem, 2.1vw, 2.1rem);
+}
+.tools p {
+  max-width: 21em;
+  font-size: clamp(1.9rem, 5vw, 6rem);
+  font-weight: 650;
+  line-height: 1.16;
+  letter-spacing: -0.022em;
+}
+.tools strong {
+  font-stretch: 75%;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.tools svg {
+  display: inline-block;
+  width: 0.88em;
+  height: 0.88em;
+  margin-right: 0.16em;
+  vertical-align: -0.12em;
+}
+
+.last {
+  display: grid;
+  gap: 32px clamp(32px, 6vw, 112px);
+  align-items: end;
+}
+.last h2 {
+  font-size: clamp(3rem, 9.6vw, 11rem);
+}
+.last :global(.lede) {
+  max-width: 24em;
+  margin-bottom: 30px;
+}
+@media (min-width: 900px) {
+  .last {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  }
+}

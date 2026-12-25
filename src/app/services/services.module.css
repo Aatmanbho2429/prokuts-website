@@ -1,0 +1,322 @@
+.top {
+  display: grid;
+  align-content: end;
+  gap: clamp(24px, 3vw, 48px);
+  padding-top: 132px;
+  padding-bottom: clamp(48px, 5vw, 88px);
+}
+.top h1 {
+  font-size: clamp(3rem, 19vw, 9rem);
+}
+@media (min-width: 1000px) {
+  /* leaves room for the timeline at the foot of the first screen */
+  .top {
+    min-height: calc(100svh - 72px);
+  }
+  .top h1 {
+    font-size: clamp(6rem, min(12.2vw, 24svh), 15rem);
+  }
+}
+.top p {
+  max-width: 32em;
+  justify-self: end;
+}
+
+/* The heading does each job as it names it: one word is cut, one is drawn on guides, one moves. */
+.editing {
+  position: relative;
+  display: inline-block;
+}
+.editing::before,
+.editing::after {
+  content: attr(data-text);
+  display: block;
+}
+.editing::before {
+  clip-path: polygon(-0.1em -0.3em, calc(57% + 0.2em) -0.3em, calc(57% - 0.2em) 1.1em, -0.1em 1.1em);
+}
+.editing::after {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(calc(57% + 0.2em) -0.3em, calc(100% + 0.1em) -0.3em, calc(100% + 0.1em) 1.1em, calc(57% - 0.2em) 1.1em);
+  transform: translate(0.012em, 0.085em);
+  animation: sever 420ms 650ms var(--ease-out) both;
+}
+@keyframes sever {
+  from {
+    transform: none;
+  }
+}
+.design {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+}
+/* the four lines the word is drawn on: ascender, x-height, baseline, descender */
+.design::before {
+  --line: linear-gradient(var(--red) 0 0) no-repeat 0;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -0.13em auto;
+  height: 1em;
+  background:
+    var(--line) 0.107em / 100% 0.012em,
+    var(--line) 0.266em / 100% 0.012em,
+    var(--line) 0.78em / 100% 0.012em,
+    var(--line) 0.96em / 100% 0.012em;
+  animation: rule 700ms 850ms var(--ease-in-out) both;
+}
+@keyframes rule {
+  from {
+    clip-path: inset(-1em 100% -1em 0);
+  }
+  to {
+    clip-path: inset(-1em 0 -1em 0);
+  }
+}
+.animation {
+  white-space: nowrap;
+}
+.animation span {
+  display: inline-block;
+  transform-origin: 50% 84%;
+  animation: hop 560ms ease-in-out;
+}
+@keyframes hop {
+  18% {
+    transform: scale(1.12, 0.84);
+  }
+  50% {
+    transform: translateY(var(--up)) scale(0.95, 1.07);
+  }
+  82% {
+    transform: scale(1.07, 0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editing::after,
+  .design::before,
+  .animation span {
+    animation: none;
+  }
+}
+
+/* Each service sits inside the world of its own scene: same colour, no frame. */
+.service {
+  --focus: var(--amber);
+  --frame: polygon(0 calc(100cqw * var(--cut) * 0.35), 100% 0, 100% 100%, 0 100%);
+  position: relative;
+  color: var(--paper);
+  overflow: clip;
+}
+.service[data-id="ad"],
+.service[data-id="website"] {
+  --focus: var(--ink);
+  color: var(--ink);
+}
+.art {
+  position: relative;
+  aspect-ratio: 1;
+}
+.words {
+  position: relative;
+  z-index: 1;
+}
+.words h2 {
+  max-width: 8em;
+  font-size: clamp(2.7rem, 5.7vw, 6.4rem);
+}
+.tagline {
+  max-width: 20em;
+  margin: 0.8em 0 1em;
+  font-size: clamp(1.35rem, 2vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+.words > p:not(.tagline) {
+  max-width: 34em;
+}
+.words > p + p {
+  margin-top: 0.8em;
+}
+.words .tagline + p {
+  margin-top: 0;
+}
+.words h3 {
+  margin: 1.7em 0 0.55em;
+  font-size: 1.1875rem;
+}
+.words > ul {
+  max-width: 34em;
+}
+.words > ul li {
+  position: relative;
+  padding: 3px 0 3px 26px;
+  line-height: 1.32;
+}
+/* a small slash for each item */
+.words > ul li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.42em;
+  width: 13px;
+  height: 0.95em;
+  background: var(--amber);
+  clip-path: polygon(58% 0, 100% 0, 42% 100%, 0 100%);
+}
+.service[data-id="website"] .words > ul li::before,
+.service[data-id="ad"] .words > ul li::before {
+  background: var(--red);
+}
+.words .cost {
+  margin-top: 1.4em;
+  font-size: clamp(1.35rem, 1.8vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.made ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.made li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.made svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+@media (min-width: 1000px) {
+  .service[data-id] {
+    --frame: polygon(calc(100cqh * var(--cut)) 0, 100% 0, 100% 100%, 0 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    min-height: max(100svh, 52vw);
+    scroll-margin-top: 0;
+  }
+  .art {
+    order: 2;
+  }
+  .words {
+    padding: 112px clamp(24px, 4vw, 80px) 104px var(--gutter);
+  }
+  .service:nth-of-type(even) .art {
+    order: 0;
+  }
+  .service:nth-of-type(even) .words {
+    padding: 112px var(--gutter) 104px clamp(24px, 4vw, 80px);
+  }
+  .service:is([data-id="youtube"], [data-id="wedding"]) .art {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  /* the street and the garland run the full width: the words stay on the wall between them */
+  .service[data-id="poster"] {
+    align-items: end;
+  }
+  .service[data-id="poster"] .art {
+    width: 60vw;
+    margin-left: -5vw;
+  }
+  .service[data-id="poster"] .words {
+    align-self: start;
+    padding-bottom: calc(17.6vw + 44px);
+  }
+  .service[data-id="wedding"] .words {
+    padding-top: calc(112px + 7.6vw);
+    padding-right: 8vw;
+  }
+  /* no stars behind the words */
+  .service[data-id="animation"] .art {
+    overflow-x: clip;
+  }
+}
+@media (max-width: 999px) {
+  .words {
+    padding: 72px var(--gutter) 8px;
+  }
+  .service {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .art {
+    overflow: clip;
+  }
+}
+
+.prices {
+  display: grid;
+  gap: 28px;
+}
+.prices p {
+  max-width: 19em;
+  font-size: clamp(1.8rem, 4.2vw, 4.4rem);
+  font-weight: 650;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+}
+.prices h2 {
+  font-size: clamp(1.45rem, 2.1vw, 2.1rem);
+}
+.prices strong {
+  color: var(--red);
+  font-weight: 800;
+}
+
+.software {
+  display: grid;
+  gap: clamp(36px, 5vw, 80px);
+}
+.software ul {
+  display: grid;
+  gap: 36px clamp(24px, 3vw, 56px);
+}
+.software li {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+.software svg {
+  width: clamp(72px, 9vw, 136px);
+  height: clamp(72px, 9vw, 136px);
+}
+.software p {
+  max-width: 17em;
+  font-size: clamp(1.2rem, 1.5vw, 1.55rem);
+  line-height: 1.28;
+}
+@media (min-width: 700px) {
+  .software ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .software ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ask {
+  display: grid;
+  gap: 28px clamp(32px, 6vw, 112px);
+  align-items: end;
+}
+.ask :global(.lede) {
+  max-width: 24em;
+  margin-bottom: 30px;
+}
+@media (min-width: 900px) {
+  .ask {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}

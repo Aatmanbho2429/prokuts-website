@@ -1,0 +1,33 @@
+.drive {
+  display: grid;
+  place-items: center;
+  height: clamp(320px, 40vw, 560px);
+  padding-top: 14%;
+}
+.file {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+}
+.file div {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.file svg {
+  width: 26%;
+}
+.file span {
+  padding: 0.6em 0.6em 0.45em;
+  font-size: max(12.5px, 11px * var(--folder-scale));
+  font-weight: 650;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.drive :global(.folder-tab-text) {
+  font-size: calc(13px * var(--folder-scale));
+  font-weight: 700;
+  color: var(--ink);
+}

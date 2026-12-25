@@ -1,0 +1,50 @@
+.footer {
+  padding: clamp(56px, 7vw, 112px) var(--gutter) 28px;
+  overflow: clip;
+}
+.top {
+  display: grid;
+  gap: 36px clamp(32px, 6vw, 112px);
+}
+@media (min-width: 900px) {
+  .top {
+    grid-template-columns: minmax(0, 1.5fr) auto auto;
+  }
+}
+.top p {
+  max-width: 19em;
+}
+.top nav,
+.top address {
+  display: grid;
+  align-content: start;
+  font-style: normal;
+}
+.top nav a,
+.top address > * {
+  padding: 6px 0;
+}
+.top address span {
+  max-width: 17em;
+}
+.top a {
+  text-decoration-color: transparent;
+  transition: text-decoration-color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .top a:hover {
+    text-decoration-color: var(--amber);
+  }
+}
+/* narrower than the page: the middle letters swell past this box */
+.word {
+  width: 91%;
+  height: calc((100vw - 2 * var(--gutter)) / 3.5 * 0.86);
+  margin-top: clamp(24px, 4vw, 64px);
+  cursor: default;
+}
+.end {
+  margin-top: 20px;
+  font-size: 1rem;
+  color: var(--slate-hi);
+}

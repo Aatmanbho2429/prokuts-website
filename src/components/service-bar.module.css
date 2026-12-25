@@ -1,0 +1,71 @@
+.bar {
+  --slant: calc(44px * var(--cut));
+  --focus: var(--ink);
+  position: sticky;
+  z-index: 20;
+  bottom: 14px;
+  display: flex;
+  margin: -58px var(--gutter) 14px;
+  height: 44px;
+}
+.bar a {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  margin-left: calc(3px - var(--slant));
+  padding: 0.12em calc(var(--slant) + 4px) 0 calc(var(--slant) + 8px);
+  background: var(--ink-3);
+  color: var(--paper);
+  font-size: 1rem;
+  font-weight: 650;
+  font-stretch: 85%;
+  line-height: 1;
+  text-decoration: none;
+  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  transition: background-color 160ms ease;
+}
+.bar a:first-child {
+  margin-left: 0;
+  padding-left: 14px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+.bar a:last-child {
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+.bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar a[aria-current] {
+  background: var(--amber);
+  color: var(--ink);
+}
+/* on its own amber section the last clip would vanish */
+.bar a[aria-current]:last-child {
+  background: var(--paper);
+}
+.bar a:focus-visible {
+  outline-offset: -5px;
+  outline-color: var(--amber);
+}
+.bar a[aria-current]:focus-visible {
+  outline-color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bar a:not([aria-current]):hover {
+    background: var(--slate);
+  }
+}
+@media (max-width: 1199px) {
+  .bar a {
+    font-size: 0.9375rem;
+    font-stretch: 75%;
+  }
+}
+@media (max-width: 999px) {
+  .bar {
+    display: none;
+  }
+}

@@ -1,0 +1,165 @@
+.reel {
+  --lean: calc(var(--h) * var(--cut));
+  --h: max(100svh, 640px);
+  position: relative;
+  min-height: var(--h);
+  padding: 104px var(--gutter) clamp(20px, 4svh, 40px);
+  overflow: clip;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.stage {
+  position: absolute;
+  inset: 0 0 0 calc(50vw - var(--lean) / 2);
+  overflow: hidden;
+  background: var(--ink);
+  clip-path: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%);
+}
+.shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.frame {
+  position: absolute;
+  inset: 0 0 0 13%;
+}
+.shot[data-state="under"] {
+  z-index: 1;
+  visibility: visible;
+}
+.shot[data-state="on"] {
+  z-index: 2;
+  visibility: visible;
+  animation: cut-in 420ms var(--ease-in-out);
+}
+@keyframes cut-in {
+  from {
+    clip-path: polygon(calc(100% + var(--lean)) 0, 200% 0, 200% 100%, 100% 100%);
+  }
+  to {
+    clip-path: polygon(calc(0% + var(--lean)) 0, 200% 0, 200% 100%, 0 100%);
+  }
+}
+
+.list {
+  position: relative;
+  z-index: 3;
+  width: fit-content;
+  padding-bottom: 8.5rem;
+  font-size: clamp(1.9rem, min(4.05vw, 7.2svh), 5rem);
+}
+.list a {
+  display: block;
+  width: fit-content;
+  padding: 0.09em 0;
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: font-stretch 260ms var(--ease-out);
+}
+.list li[data-on="true"] a {
+  font-stretch: 104%;
+  color: transparent;
+  background: linear-gradient(90deg, var(--red) 50%, var(--ink) 50%) 100% 0 / 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: play var(--ms) linear both;
+}
+.reel[data-held="true"] .list li[data-on="true"] a {
+  animation: none;
+  background-position: 0 0;
+}
+@keyframes play {
+  to {
+    background-position: 0 0;
+  }
+}
+.list p {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(30rem, 36vw);
+  height: 7rem;
+  font-size: clamp(1.1rem, 1.35vw, 1.4rem);
+  line-height: 1.38;
+  visibility: hidden;
+}
+.list li[data-on="true"] p {
+  visibility: visible;
+}
+
+.note {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  max-width: 40vw;
+  font-size: 1rem;
+  color: var(--slate);
+}
+.note button {
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Phone and portrait: the reel on top, its chapters underneath. */
+@media not ((min-width: 800px) and (orientation: landscape)) {
+  .reel {
+    --stage: min(100vw, 56svh);
+    --lean: calc(var(--stage) * var(--cut));
+    min-height: 0;
+    padding: calc(var(--stage) + 22px) var(--gutter) 40px;
+    gap: 6px;
+  }
+  .stage {
+    inset: 0 0 auto;
+    height: var(--stage);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 100vw * var(--cut) * 0.35), 0 100%);
+  }
+  .frame {
+    inset: 0;
+  }
+  .list {
+    width: 100%;
+    padding-bottom: 7.4rem;
+    font-size: clamp(1.75rem, 8.1vw, 4rem);
+  }
+  .list a {
+    padding: 0.13em 0;
+  }
+  .list li[data-on="true"] a {
+    font-stretch: 92%;
+  }
+  .list p {
+    width: 100%;
+    height: 6.4rem;
+  }
+  .note {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot[data-state="on"] {
+    animation: none;
+  }
+  .list a {
+    transition: none;
+  }
+}

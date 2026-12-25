@@ -1,0 +1,429 @@
+/*
+ * Two solid halves lie over the footage. The gap between them is the cut.
+ * .l parts travel with the paper half, .r parts travel with the red half:
+ *   transform = the intro and the click-to-cut
+ *   translate = opening on scroll (landscape only)
+ */
+.stage {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  background: var(--ink);
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg stroke='%23f6f4f3' stroke-width='1.5' fill='%23020100'%3E%3Cpath d='M3 29 8 9 22 3l5 5-4 8z'/%3E%3Cpath d='m13 14 5-2' stroke-width='2.5'/%3E%3C/g%3E%3C/svg%3E")
+      3 29,
+    crosshair;
+}
+.footage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+.footage video[data-on="true"] {
+  visibility: visible;
+}
+
+.curtain,
+.paper,
+.red,
+.blade {
+  position: absolute;
+  inset: 0;
+}
+.curtain {
+  background: var(--paper);
+  visibility: hidden;
+}
+.paper {
+  background: var(--paper);
+}
+.red {
+  background: var(--red);
+}
+.blade {
+  background: var(--amber);
+  visibility: hidden;
+}
+
+.you svg,
+.we svg {
+  height: var(--cap);
+  width: auto;
+  max-width: none;
+}
+.you,
+.we {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--cap) * 0.24);
+}
+.we {
+  color: var(--paper);
+}
+.sub {
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+}
+.pitch {
+  --focus: var(--amber);
+  color: var(--paper);
+}
+.caption {
+  display: none;
+}
+
+.pause {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  --focus: var(--amber);
+  cursor: pointer;
+}
+.pause svg {
+  width: 16px;
+}
+
+/* ---------- Landscape: a slash down the middle that opens as you scroll ---------- */
+@media (min-width: 800px) and (orientation: landscape) {
+  .stage {
+    --l: 5vw;
+    --r: 9vw;
+    --h: 100svh;
+    --lean: calc(var(--h) * var(--cut) / 2);
+    --shut-l: translateX(calc((var(--l) + var(--r)) / 2));
+    --shut-r: translateX(calc((var(--l) + var(--r)) / -2));
+    height: var(--h);
+    min-height: 560px;
+  }
+  .paper {
+    left: -20vw;
+    clip-path: polygon(
+      0 0,
+      calc(70vw + var(--lean) - var(--l)) 0,
+      calc(70vw - var(--lean) - var(--l)) 100%,
+      0 100%
+    );
+  }
+  .red {
+    right: -20vw;
+    clip-path: polygon(
+      calc(50vw + var(--lean) + var(--r)) 0,
+      100% 0,
+      100% 100%,
+      calc(50vw - var(--lean) + var(--r)) 100%
+    );
+  }
+  .blade {
+    --x: calc(50vw + (var(--r) - var(--l)) / 2 - 6px);
+    clip-path: polygon(
+      calc(var(--x) + var(--lean)) 0,
+      calc(var(--x) + var(--lean) + 12px) 0,
+      calc(var(--x) - var(--lean) + 12px) 100%,
+      calc(var(--x) - var(--lean)) 100%
+    );
+  }
+  .you {
+    --cap: min(7.8vw, 12.6svh);
+    position: absolute;
+    top: max(108px, 15.5svh);
+    left: var(--gutter);
+  }
+  .we {
+    --cap: min(14.6vw, 23svh);
+    position: absolute;
+    top: max(96px, 14svh);
+    right: var(--gutter);
+    gap: calc(var(--cap) * 0.2);
+  }
+  .sub {
+    position: absolute;
+    left: var(--gutter);
+    bottom: max(28px, 5svh);
+    width: min(400px, 28vw);
+    font-size: clamp(1.4rem, min(2.2vw, 3.6svh), 2.3rem);
+  }
+  .pitch {
+    position: absolute;
+    right: var(--gutter);
+    bottom: max(28px, 5svh);
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 32px;
+    width: min(620px, 41vw);
+    line-height: 1.4;
+  }
+  .pause {
+    left: calc(50vw + 2vw - 12.4svh - 22px);
+    bottom: max(28px, 5svh);
+  }
+}
+@media (min-width: 800px) and (max-width: 1180px) and (orientation: landscape) {
+  .pitch {
+    flex-direction: column;
+    align-items: start;
+    gap: 16px;
+    width: min(330px, 38vw);
+    font-size: 1rem;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 800px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+    .hero {
+      height: 190svh;
+      view-timeline: --hero block;
+    }
+    .stage {
+      position: sticky;
+      top: 0;
+    }
+    .caption {
+      position: absolute;
+      inset: auto 0 15svh;
+      display: grid;
+      justify-items: center;
+      gap: 0.06em;
+      color: var(--paper);
+      font-size: min(9vw, 17svh);
+      font-weight: 800;
+      line-height: 0.86;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .caption span {
+      padding: 0.12em 0.2em 0.02em;
+      background: var(--ink);
+      animation: pop step-end both;
+      animation-timeline: --hero;
+      animation-range: contain 50% contain 51%;
+    }
+    .caption span:first-child {
+      font-stretch: 125%;
+      font-size: 0.5em;
+    }
+    .caption span:last-child {
+      font-stretch: 75%;
+      background: var(--red);
+      animation-range: contain 62% contain 63%;
+    }
+  }
+}
+@keyframes pop {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes open-l {
+  to {
+    translate: -76vw 0;
+  }
+}
+@keyframes open-r {
+  to {
+    translate: 76vw 0;
+  }
+}
+
+/* ---------- Portrait: the same cut turned on its side ---------- */
+@media not ((min-width: 800px) and (orientation: landscape)) {
+  .stage {
+    --rise: calc(100vw * var(--cut));
+    --pad: var(--gutter);
+    --cap-you: 13.4vw;
+    --top: 80px;
+    --band: clamp(96px, 24svh, 230px);
+    /* where the paper ends on the right edge, just under "shoot." */
+    --edge: calc(var(--top) + var(--cap-you) * 2.24 - 3vw);
+    --shut-l: translateY(calc(var(--band) / 2));
+    --shut-r: translateY(calc(var(--band) / -2));
+    min-height: 100svh;
+    padding: var(--top) var(--pad) max(28px, env(safe-area-inset-bottom));
+  }
+  .footage {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--edge) + var(--rise) + var(--band) + 40px);
+  }
+  .paper {
+    top: -160px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(160px + var(--edge)), 0 calc(160px + var(--edge) + var(--rise)));
+  }
+  .red {
+    bottom: -160px;
+    clip-path: polygon(
+      0 calc(var(--edge) + var(--rise) + var(--band)),
+      100% calc(var(--edge) + var(--band)),
+      100% 100%,
+      0 100%
+    );
+  }
+  .blade {
+    --y: calc(var(--edge) + var(--band) / 2 - 5px);
+    clip-path: polygon(
+      100% var(--y),
+      100% calc(var(--y) + 10px),
+      0 calc(var(--y) + var(--rise) + 10px),
+      0 calc(var(--y) + var(--rise))
+    );
+  }
+  .you {
+    --cap: var(--cap-you);
+    position: relative;
+  }
+  .we {
+    --cap: 22vw;
+    position: relative;
+    display: flex;
+    gap: 5vw;
+    margin-top: calc(var(--rise) + var(--band) + 2vw);
+  }
+  .sub {
+    --shut-l: var(--shut-r);
+    position: relative;
+    margin-top: 5vw;
+    max-width: 17em;
+    color: var(--paper);
+    font-size: clamp(1.35rem, 5.7vw, 2.6rem);
+  }
+  .pitch {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 22px;
+    margin-top: 20px;
+    max-width: 32em;
+  }
+  .pause {
+    top: calc(var(--edge) + var(--band) / 2 + 4px);
+    right: var(--pad);
+  }
+}
+
+/* ---------- Intro: one take, one cut. All paper, blade, then the two halves part ---------- */
+.l,
+.r {
+  transition: transform 520ms var(--ease-out);
+}
+.stage[data-closed="true"] .l {
+  transform: var(--shut-l);
+}
+.stage[data-closed="true"] .r {
+  transform: var(--shut-r);
+}
+.stage[data-closed="true"] :is(.l, .r) {
+  transition: transform 150ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .curtain {
+    animation: hold 480ms step-end;
+  }
+  .blade {
+    animation:
+      hold 520ms step-end,
+      slice 200ms 280ms var(--ease-out) backwards;
+  }
+  .l {
+    animation: part-l 900ms 480ms var(--ease-out) backwards;
+  }
+  .r {
+    animation:
+      part-r 900ms 480ms var(--ease-out) backwards,
+      blank 480ms step-end;
+  }
+  .sub {
+    animation:
+      part-l 900ms 480ms var(--ease-out) backwards,
+      fade 600ms 760ms ease backwards;
+  }
+  .pitch {
+    animation:
+      part-r 900ms 480ms var(--ease-out) backwards,
+      fade 600ms 860ms ease backwards;
+  }
+  .pause {
+    animation: fade 400ms 1000ms ease backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (min-width: 800px) and (orientation: landscape) {
+      .l {
+        animation:
+          part-l 900ms 480ms var(--ease-out) backwards,
+          open-l linear both;
+        animation-timeline: auto, --hero;
+        animation-range: normal, contain 0% contain 58%;
+      }
+      .r {
+        animation:
+          part-r 900ms 480ms var(--ease-out) backwards,
+          open-r linear both,
+          blank 480ms step-end;
+        animation-timeline: auto, --hero, auto;
+        animation-range: normal, contain 0% contain 58%, normal;
+      }
+      .sub {
+        animation:
+          part-l 900ms 480ms var(--ease-out) backwards,
+          open-l linear both,
+          fade 600ms 760ms ease backwards;
+        animation-timeline: auto, --hero, auto;
+        animation-range: normal, contain 0% contain 58%, normal;
+      }
+      .pitch {
+        animation:
+          part-r 900ms 480ms var(--ease-out) backwards,
+          open-r linear both,
+          fade 600ms 860ms ease backwards;
+        animation-timeline: auto, --hero, auto;
+        animation-range: normal, contain 0% contain 58%, normal;
+      }
+    }
+  }
+}
+
+@keyframes hold {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+@keyframes blank {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes slice {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 0, 100% 0);
+  }
+}
+@keyframes part-l {
+  from {
+    transform: var(--shut-l);
+  }
+}
+@keyframes part-r {
+  from {
+    transform: var(--shut-r);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
